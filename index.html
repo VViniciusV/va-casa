@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' blob: data:; frame-src blob:; connect-src https://ghcezfqpfiterfimbcqy.supabase.co wss://ghcezfqpfiterfimbcqy.supabase.co; form-action 'self'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>V&amp;A</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="login">
+  <main class="card" id="card" hidden>
+    <h1 class="logo" aria-label="V&amp;A, entrar">V&amp;A<i></i></h1>
+    <p class="say" id="say" role="alert"></p>
+
+    <form class="step" data-step="senha">
+      <label for="mail">E-mail</label>
+      <div class="field"><input id="mail" type="email" autocomplete="username" maxlength="254" spellcheck="false" required></div>
+      <label for="pw">Senha</label>
+      <div class="field"><input id="pw" type="password" autocomplete="current-password" maxlength="128" required>
+        <button type="button" class="icon" data-eye="pw" aria-label="Mostrar senha" aria-pressed="false"><svg><use href="#i-eye"/></svg></button></div>
+      <button class="enter" type="submit">Continuar</button>
+    </form>
+
+    <form class="step" data-step="codigo" hidden>
+      <label for="code">Código do autenticador</label>
+      <div class="field"><input id="code" class="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" title="Digite 6 números" autocomplete="one-time-code" required></div>
+      <button class="enter" type="submit">Entrar</button>
+      <button class="quiet" type="button" data-to="recuperar">Estou sem o celular</button>
+    </form>
+
+    <form class="step" data-step="recuperar" hidden>
+      <p class="lead">Se você cadastrou um segundo aparelho, use o código que aparece nele.</p>
+      <p class="lead">Se não, o Victor remove o autenticador perdido no painel do Supabase, em Authentication, Users. Depois, entre com sua senha e cadastre o novo.</p>
+      <button class="quiet" type="button" data-to="codigo">Voltar</button>
+    </form>
+
+    <form class="step" data-step="ativar" autocomplete="off" hidden>
+      <p class="lead">Primeiro acesso: escaneie com um app autenticador, como Google Authenticator, Microsoft Authenticator ou 1Password.</p>
+      <div id="qr" class="qr"></div>
+      <details><summary>Não consigo escanear</summary><code id="key"></code></details>
+      <label for="ac">Código que apareceu no app</label>
+      <div class="field"><input id="ac" class="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" title="Digite 6 números" autocomplete="off" required></div>
+      <button class="enter" type="submit">Ativar acesso</button>
+    </form>
+
+  </main>
+</div>
+
+<!-- SISTEMA -->
+<div id="app" class="app" hidden>
+  <aside class="bar">
+    <span class="logo">V&amp;A<i></i></span>
+    <nav id="nav" aria-label="Principal"></nav>
+    <button class="lock" id="lock" type="button"><svg><use href="#i-lock"/></svg><span>Bloquear agora<small>Automático após 5 min parado</small></span></button>
+  </aside>
+  <div class="work">
+    <header class="top">
+      <p id="today"></p>
+      <button class="tool" id="hide" type="button" aria-pressed="false"><svg><use href="#i-eye"/></svg><span>Ocultar valores</span></button>
+      <div class="me"><b id="meLetter"></b><span id="meName"></span></div>
+    </header>
+    <main id="page" tabindex="-1"></main>
+  </div>
+</div>
+
+<!-- LANÇAMENTO, CONTA OU PENDÊNCIA -->
+<dialog id="dlg" aria-labelledby="dlgT">
+  <form id="newForm" autocomplete="off" novalidate>
+    <header><h2 id="dlgT"></h2><button type="button" class="icon" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button></header>
+    <fieldset id="nKind"><legend class="sr">Tipo</legend>
+      <label class="who d"><input type="radio" name="kind" value="gasto"><span>Gasto</span></label>
+      <label class="who d"><input type="radio" name="kind" value="entrada"><span>Entrada</span></label>
+    </fieldset>
+    <label for="nDesc">O que é?</label>
+    <input id="nDesc">
+    <div class="pair" id="nMoney">
+      <div><label for="nVal">Valor (R$)</label><input id="nVal" inputmode="decimal" placeholder="0,00"></div>
+      <div><label for="nDay" id="nDayL">Data</label><input id="nDay" type="date"></div>
+    </div>
+    <div class="pair one" id="nMore"><div><label for="nDet">Detalhe (opcional)</label><input id="nDet" maxlength="120" placeholder="Ex.: até 10 de janeiro"></div></div>
+    <p class="err" id="nErr" role="alert"></p>
+    <fieldset id="nWho"><legend></legend>
+      <label class="who v"><input type="radio" name="who" value="victor"><span>Victor</span></label>
+      <label class="who a"><input type="radio" name="who" value="amanda"><span>Amanda</span></label>
+    </fieldset>
+    <button class="btn main" type="submit">Salvar <svg><use href="#i-arrow"/></svg></button>
+    <button class="quiet" type="button" id="nDel">Excluir</button>
+  </form>
+</dialog>
+
+<!-- VALORES GERAIS -->
+<dialog id="adjDlg" aria-labelledby="adjT">
+  <form id="adjForm" autocomplete="off" novalidate>
+    <header><h2 id="adjT">Ajustar valores</h2><button type="button" class="icon" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button></header>
+    <label for="saldo_inicial">Saldo dos dois antes do primeiro lançamento (R$)</label>
+    <input id="saldo_inicial" inputmode="decimal">
+    <label for="limite_mensal">Limite de gastos por mês (R$)</label>
+    <input id="limite_mensal" inputmode="decimal">
+    <div class="pair">
+      <div><label for="reserva_atual">Reserva do casamento (R$)</label><input id="reserva_atual" inputmode="decimal"></div>
+      <div><label for="reserva_meta">Meta da reserva (R$)</label><input id="reserva_meta" inputmode="decimal"></div>
+    </div>
+    <p class="err" id="aErr" role="alert"></p>
+    <button class="btn main" type="submit">Salvar <svg><use href="#i-arrow"/></svg></button>
+  </form>
+</dialog>
+
+<!-- SEGURANÇA: trocar senha e adicionar autenticador -->
+<dialog id="secDlg" aria-labelledby="secT">
+  <form id="secForm">
+    <header><h2 id="secT">Trocar senha</h2><button type="button" class="icon" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button></header>
+    <label for="sPw">Senha atual</label>
+    <input id="sPw" type="password" autocomplete="current-password" maxlength="128" required>
+    <div id="sNew">
+      <label for="sN1">Nova senha</label>
+      <input id="sN1" type="password" autocomplete="new-password" minlength="12" maxlength="72" required>
+      <label for="sN2">Repita a nova senha</label>
+      <input id="sN2" type="password" autocomplete="new-password" maxlength="72" required>
+    </div>
+    <label for="sCode">Código do autenticador</label>
+    <input id="sCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" title="Digite 6 números" autocomplete="one-time-code" required>
+    <p class="err" id="sErr" role="alert"></p>
+    <button class="btn main" type="submit">Confirmar <svg><use href="#i-arrow"/></svg></button>
+  </form>
+</dialog>
+<dialog id="facDlg" aria-labelledby="facT">
+  <form id="facForm" autocomplete="off">
+    <header><h2 id="facT">Outro autenticador</h2><button type="button" class="icon" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button></header>
+    <p>Escaneie com o app autenticador do segundo aparelho.</p>
+    <div id="fQr" class="qr"></div>
+    <details><summary>Não consigo escanear</summary><code id="fKey"></code></details>
+    <label for="fCode">Código que apareceu no app</label>
+    <input id="fCode" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" title="Digite 6 números" autocomplete="off" required>
+    <p class="err" id="fErr" role="alert"></p>
+    <button class="btn main" type="submit">Adicionar <svg><use href="#i-arrow"/></svg></button>
+  </form>
+</dialog>
+
+<!-- DOCUMENTO: adicionar e editar -->
+<dialog id="docDlg" aria-labelledby="docT">
+  <form id="docForm" autocomplete="off" novalidate>
+    <header><h2 id="docT">Novo documento</h2><button type="button" class="icon" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button></header>
+    <label class="pickfile" for="dFile"><input id="dFile" type="file" accept=".pdf,.jpg,.jpeg,.png,.webp"><b id="dFileName">Escolher arquivo</b><small>PDF, JPG, PNG ou WebP, até 20 MB</small></label>
+    <label for="dName">Nome</label>
+    <input id="dName" maxlength="60" placeholder="Ex.: Diploma de Administração">
+    <fieldset class="three"><legend>De quem é?</legend>
+      <label class="who v"><input type="radio" name="owner" value="victor"><span>Victor</span></label>
+      <label class="who a"><input type="radio" name="owner" value="amanda"><span>Amanda</span></label>
+      <label class="who d"><input type="radio" name="owner" value="dois"><span>Dos dois</span></label>
+    </fieldset>
+    <div class="pair">
+      <div><label for="dCat">Categoria</label><select id="dCat"></select></div>
+      <div><label for="dExp">Validade (opcional)</label><input id="dExp" type="date"></div>
+    </div>
+    <p class="err" id="dErr" role="alert"></p>
+    <button class="btn main" type="submit">Salvar documento <svg><use href="#i-arrow"/></svg></button>
+    <button class="quiet" type="button" id="dDel">Excluir documento</button>
+  </form>
+</dialog>
+
+<!-- DOCUMENTO: visualizar -->
+<dialog id="viewDlg" aria-labelledby="viewT">
+  <header><h2 id="viewT"></h2><a class="txt" id="viewDown">Baixar</a><button type="button" class="icon" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button></header>
+  <div id="viewBox"></div>
+</dialog>
+<div id="toast" role="status"></div>
+
+<svg hidden>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16M13 5l7 7-7 7"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><path d="M5 11h14v10H5zM8 11V7a4 4 0 0 1 8 0v4M12 15v2"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="5"/><path d="M11.5 11.5L21 2M17 6l3 3"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20l1-5L16 4l4 4L9 19zM13 7l4 4"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l6 6L20 6"/></symbol>
+  <symbol id="i-inicio" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+  <symbol id="i-financas" viewBox="0 0 24 24"><path d="M3 21h18M6 21v-7M12 21V4M18 21V9"/></symbol>
+  <symbol id="i-apartamento" viewBox="0 0 24 24"><path d="M5 21V3h14v18zM9 7h2M13 7h2M9 11h2M13 11h2M10 21v-5h4v5"/></symbol>
+  <symbol id="i-veiculos" viewBox="0 0 24 24"><path d="M3 17v-5l3-6h12l3 6v5zM3 12h18M6 17v3M18 17v3M7 14.5h1M16 14.5h1"/></symbol>
+  <symbol id="i-documentos" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5zM14 2v5h5M8 13h8M8 17h5"/></symbol>
+  <symbol id="i-senhas" viewBox="0 0 24 24"><path d="M3 7h18v10H3zM7 12h.01M12 12h.01M17 12h.01"/></symbol>
+  <symbol id="i-casamento" viewBox="0 0 24 24"><circle cx="9" cy="14" r="6"/><circle cx="15" cy="14" r="6"/><path d="M7 4h4l-2 4z"/></symbol>
+  <symbol id="i-config" viewBox="0 0 24 24"><path d="M3 7h10M17 7h4M3 17h4M11 17h10"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+</svg>
+<script src="config.js"></script>
+<script src="supabase.js"></script>
+<script src="qrcode.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
