@@ -73,17 +73,39 @@
 <dialog id="dlg" aria-labelledby="dlgT">
   <form id="newForm" autocomplete="off" novalidate>
     <header><h2 id="dlgT"></h2><button type="button" class="icon" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button></header>
+    <fieldset id="nScope"><legend>Aplicar em</legend>
+      <label class="who d"><input type="radio" name="scope" value="este"><span>Só este mês</span></label>
+      <label class="who d"><input type="radio" name="scope" value="prox"><span>Este e os próximos</span></label>
+    </fieldset>
     <fieldset id="nKind"><legend class="sr">Tipo</legend>
       <label class="who d"><input type="radio" name="kind" value="gasto"><span>Gasto</span></label>
       <label class="who d"><input type="radio" name="kind" value="entrada"><span>Entrada</span></label>
     </fieldset>
+    <fieldset id="nFreq" class="three"><legend>Repete?</legend>
+      <label class="who d"><input type="radio" name="freq" value="uma"><span>Uma vez</span></label>
+      <label class="who d"><input type="radio" name="freq" value="mes"><span>Todo mês</span></label>
+      <label class="who d"><input type="radio" name="freq" value="parcela"><span>Parcelado</span></label>
+    </fieldset>
     <label for="nDesc">O que é?</label>
     <input id="nDesc">
     <div class="pair" id="nMoney">
-      <div><label for="nVal">Valor (R$)</label><input id="nVal" inputmode="decimal" placeholder="0,00"></div>
+      <div><label for="nVal" id="nValL">Valor (R$)</label><input id="nVal" inputmode="decimal" placeholder="0,00"></div>
       <div><label for="nDay" id="nDayL">Data</label><input id="nDay" type="date"></div>
     </div>
+    <div class="pair" id="nParts">
+      <div><label for="nNow">Parcela atual</label><input id="nNow" type="number" min="1" max="480" value="1"></div>
+      <div><label for="nTotal">Total de parcelas</label><input id="nTotal" type="number" min="1" max="480" placeholder="10"></div>
+    </div>
+    <div class="pair one" id="nCatBox"><div><label for="nCat">Categoria (opcional)</label><input id="nCat" list="catList" maxlength="40"><datalist id="catList"></datalist></div></div>
     <div class="pair one" id="nMore"><div><label for="nDet">Detalhe (opcional)</label><input id="nDet" maxlength="120" placeholder="Ex.: até 10 de janeiro"></div></div>
+    <label class="opt" id="nVarBox"><input type="checkbox" id="nVar"><span>O valor muda todo mês</span></label>
+    <label class="opt" id="nNextBox"><input type="checkbox" id="nNext"><span>É para as contas do mês seguinte</span></label>
+    <label class="opt" id="nPaidBox"><input type="checkbox" id="nPaid"><span id="nPaidL">Já foi pago</span></label>
+    <div class="pair" id="nSplitBox">
+      <div><label for="nSplit">Dividir</label><select id="nSplit"><option value="nao">Não dividir</option><option value="meio">Meio a meio</option><option value="tres">Em três, com a mãe</option><option value="fixo">Mãe paga um valor fixo</option></select></div>
+      <div id="nMomBox"><label for="nMom">A mãe paga (R$)</label><input id="nMom" inputmode="decimal" placeholder="0,00"></div>
+    </div>
+    <label class="opt" id="nCardBox"><input type="checkbox" id="nCard"><span>Já está na fatura do cartão</span></label>
     <p class="err" id="nErr" role="alert"></p>
     <fieldset id="nWho"><legend></legend>
       <label class="who v"><input type="radio" name="who" value="victor"><span>Victor</span></label>
@@ -98,13 +120,17 @@
 <dialog id="adjDlg" aria-labelledby="adjT">
   <form id="adjForm" autocomplete="off" novalidate>
     <header><h2 id="adjT">Ajustar valores</h2><button type="button" class="icon" data-close aria-label="Fechar"><svg><use href="#i-x"/></svg></button></header>
-    <label for="saldo_inicial">Saldo dos dois antes do primeiro lançamento (R$)</label>
+    <label for="saldo_inicial">Saldo dos dois hoje, somando as contas (R$)</label>
     <input id="saldo_inicial" inputmode="decimal">
     <label for="limite_mensal">Limite de gastos por mês (R$)</label>
     <input id="limite_mensal" inputmode="decimal">
     <div class="pair">
       <div><label for="reserva_atual">Reserva do casamento (R$)</label><input id="reserva_atual" inputmode="decimal"></div>
       <div><label for="reserva_meta">Meta da reserva (R$)</label><input id="reserva_meta" inputmode="decimal"></div>
+    </div>
+    <div class="pair">
+      <div><label for="guardar_victor">Victor guarda por mês (R$)</label><input id="guardar_victor" inputmode="decimal"></div>
+      <div><label for="guardar_amanda">Amanda guarda por mês (R$)</label><input id="guardar_amanda" inputmode="decimal"></div>
     </div>
     <p class="err" id="aErr" role="alert"></p>
     <button class="btn main" type="submit">Salvar <svg><use href="#i-arrow"/></svg></button>
